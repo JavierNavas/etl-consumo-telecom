@@ -40,13 +40,27 @@ def nombre_sucio(nombre: str) -> str:
     return random.choice([nombre, nombre.upper(), nombre.lower(), f"  {nombre} "])
 
 
+NOMBRES_USADOS: set[str] = set()
+
+
+def nombre_unico() -> str:
+    """Nombre + uno o dos apellidos, sin repetir entre clientes."""
+    while True:
+        nombre = f"{random.choice(NOMBRES)} {random.choice(APELLIDOS)}"
+        if nombre in NOMBRES_USADOS:
+            nombre += f" {random.choice(APELLIDOS)}"
+        if nombre not in NOMBRES_USADOS:
+            NOMBRES_USADOS.add(nombre)
+            return nombre
+
+
 def generar_clientes(n: int, id_inicio: int) -> list[dict]:
     clientes = []
     for i in range(n):
         plan = random.choice(list(PLANES))
         clientes.append({
             "id": id_inicio + i,
-            "nombre": f"{random.choice(NOMBRES)} {random.choice(APELLIDOS)}",
+            "nombre": nombre_unico(),
             "telefono": str(random.randint(30_000_000, 59_999_999)),
             "plan": plan,
         })
@@ -54,10 +68,20 @@ def generar_clientes(n: int, id_inicio: int) -> list[dict]:
 
 
 def generar_consumos(clientes: list[dict]) -> list[dict]:
+    """Consumo mensual por cliente, con perfiles realistas:
+    - ~12% usa mucho más de lo normal para su plan (candidatos a subir de plan),
+    - ~6% deja de usar el servicio en el último mes (posible cliente que se va),
+    - el resto consume cerca del promedio de su plan, con una leve tendencia al alza."""
     filas = []
     for c in clientes:
-        for mes in MESES:
-            consumo_mb = max(0, random.gauss(PLANES[c["plan"]], PLANES[c["plan"]] * 0.35))
+        perfil = random.random()
+        intensidad = random.uniform(2.6, 3.4) if perfil < 0.12 else random.uniform(0.7, 1.3)
+        se_va = 0.12 <= perfil < 0.18
+        for i, mes in enumerate(MESES):
+            base = PLANES[c["plan"]] * intensidad * (1 + 0.02 * i)
+            if se_va and i == len(MESES) - 1:
+                base *= random.uniform(0.15, 0.45)
+            consumo_mb = max(0, random.gauss(base, base * 0.15))
             filas.append({**c, "mes": mes, "consumo_mb": round(consumo_mb, 1)})
     return filas
 

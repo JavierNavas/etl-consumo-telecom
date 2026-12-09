@@ -6,7 +6,8 @@
 
 Una empresa tiene 3 sedes y cada una entrega sus datos en un formato distinto y con errores.
 Este proyecto los **junta**, los **limpia**, **revisa que estén correctos** y los **guarda en una base de datos SQL**.
-Al final genera un **Excel listo para Power BI** y un **dashboard web** con los resultados.
+Al final genera un **Excel listo para Power BI** y un **dashboard interactivo** donde se filtra por sede, plan y meses,
+se ven los clientes que podrían **subir de plan** y los que **bajaron su consumo** (posibles bajas).
 
 | Qué demuestra | Dónde verlo |
 |---|---|
@@ -65,8 +66,8 @@ web/
 | Métrica | Valor |
 |---|---|
 | Filas leídas (3 sedes) | 1,612 |
-| Filas rechazadas (consumo vacío o negativo) | 58 |
-| Duplicados eliminados | 51 |
+| Filas rechazadas (consumo vacío o negativo) | 61 |
+| Duplicados eliminados | 48 |
 | Filas cargadas | 1,503 (93.2%) |
 | Reglas de calidad cumplidas | 5 de 5 |
 
