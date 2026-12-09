@@ -1,6 +1,6 @@
 # Pipeline ETL: consumo de datos de una empresa de telecomunicaciones
 
-**Dashboard en vivo:** _(pega aquí el enlace de Vercel)_
+**Dashboard en vivo:** https://etl-consumo-telecom.vercel.app
 
 ## En pocas palabras
 
