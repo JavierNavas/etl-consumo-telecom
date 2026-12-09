@@ -7,14 +7,14 @@
 <style>
   :root {
     --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
-    --grid: #e6e6e6; --border: #e3e3e3;
+    --grid: #e6e6e6; --border: #e3e3e3; --chip: #f1f1f1; --dim: #d6d6d6;
     --s1: #257de0; --s2: #f47230; --s3: #00b894;
     --good: #0aac23; --bad: #dc3c3d;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
-      --grid: #2e2e2e; --border: #2e2e2e;
+      --grid: #2e2e2e; --border: #2e2e2e; --chip: #262626; --dim: #3a3a3a;
       --s1: #338ced; --s2: #e76624; --s3: #00a888;
     }
   }
@@ -25,51 +25,81 @@
   h1 { font-size: 26px; margin: 0 0 4px; }
   h2 { font-size: 17px; margin: 0 0 2px; }
   .sub { color: var(--ink-2); margin: 0 0 16px; font-size: 14px; }
-  .flujo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 16px 0 24px; font-size: 13px; }
+  .flujo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 16px 0 20px; font-size: 13px; }
   .flujo span.paso { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; }
   .flujo span.flecha { color: var(--ink-2); }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+
+  /* Filtros */
+  .filtros { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
+             background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; }
+  .grupo { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .grupo > span { color: var(--ink-2); font-size: 13px; margin-right: 2px; }
+  .chip { border: 1px solid var(--border); background: var(--chip); color: var(--ink); border-radius: 999px;
+          padding: 3px 12px; font: inherit; font-size: 13px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+  .chip:hover { border-color: var(--ink-2); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .chip i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  select { font: inherit; font-size: 13px; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border);
+           background: var(--chip); color: var(--ink); }
+  #limpiar { margin-left: auto; background: none; border: none; color: var(--s1); font: inherit; font-size: 13px; cursor: pointer; display: none; }
+  .pista { color: var(--ink-2); font-size: 12.5px; margin: -8px 0 14px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .kpi, .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
   .kpi .v { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
   .kpi .l { color: var(--ink-2); font-size: 13px; }
   .grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; margin-bottom: 16px; }
-  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } #limpiar { margin-left: 0; } }
   .legend { display: flex; gap: 14px; font-size: 13px; color: var(--ink-2); margin: 6px 0 4px; }
+  .legend button { background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+  .legend button.off { opacity: .4; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
   svg { display: block; width: 100%; height: auto; overflow: visible; }
   svg text { fill: var(--ink-2); font-size: 11px; font-family: inherit; }
   svg .lbl { fill: var(--ink); font-size: 12px; }
+  svg .linea { transition: opacity .25s; }
+  svg .barra { transition: y .5s ease, height .5s ease, fill .25s; cursor: pointer; }
+  svg .valor { transition: y .5s ease; }
+  svg .clic { cursor: pointer; }
+  @keyframes dibujar { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
   th { color: var(--ink-2); font-weight: 600; }
   td.n, th.n { text-align: right; }
+  td:has(> i) { white-space: nowrap; }
+  tbody tr { animation: aparecer .35s ease both; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   .ok { color: var(--good); font-weight: 600; }
   .ko { color: var(--bad); font-weight: 600; }
   details { margin-top: 10px; font-size: 13px; }
   summary { cursor: pointer; color: var(--ink-2); }
+  .vacio { color: var(--ink-2); font-size: 14px; padding: 40px 0; text-align: center; }
   #tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
          border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px;
-         box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 10; min-width: 140px; }
+         box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 10; min-width: 150px; }
   #tip b { display: block; margin-bottom: 4px; }
   #tip .row { display: flex; justify-content: space-between; gap: 14px; }
   #tip i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+  #tip small { display: block; color: var(--ink-2); margin-top: 4px; }
   footer { color: var(--ink-2); font-size: 13px; margin-top: 24px; }
-  a { color: var(--s1); }
+  @media (prefers-reduced-motion: reduce) {
+    *, svg .barra, svg .valor { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>Pipeline ETL: consumo de datos por sede</h1>
-  <p class="sub">Unifica los datos de 3 sedes de una empresa de telecomunicaciones (CSV, CSV con otro formato y Excel),
-    los limpia, valida su calidad y los carga en una base de datos SQL. Datos ficticios, enero a junio de 2026.</p>
+  <h1>Consumo de datos móviles</h1>
+  <p class="sub">Cuántos datos usan los clientes de las 3 sedes, qué planes rinden más y a quién conviene llamar.
+    Enero a junio de 2026 · datos de ejemplo.</p>
 
-  <div class="flujo">
-    <span class="paso">1. Extraer (3 sedes)</span><span class="flecha">→</span>
-    <span class="paso">2. Transformar y limpiar</span><span class="flecha">→</span>
-    <span class="paso">3. Validar calidad</span><span class="flecha">→</span>
-    <span class="paso">4. Cargar en SQL</span><span class="flecha">→</span>
-    <span class="paso">5. Reporte Excel / Power BI</span>
+  <div class="filtros" role="group" aria-label="Filtros">
+    <div class="grupo" id="fSede"><span>Sede</span></div>
+    <div class="grupo" id="fPlan"><span>Plan</span></div>
+    <div class="grupo"><span>Meses</span><select id="desde" aria-label="Desde"></select><span>a</span><select id="hasta" aria-label="Hasta"></select></div>
+    <button id="limpiar">Quitar filtros ✕</button>
   </div>
+  <p class="pista">Haz clic en una sede, en una barra o en un cliente para filtrar todo el tablero.</p>
 
   <div class="kpis" id="kpis"></div>
 
@@ -92,122 +122,316 @@
   <div class="grid2">
     <section class="card">
       <h2>Top 10 clientes por consumo</h2>
-      <p class="sub">Total del semestre</p>
+      <p class="sub" id="subTop">Total del periodo</p>
       <table id="tablaTop"></table>
     </section>
     <section class="card">
-      <h2>Calidad de datos</h2>
-      <p class="sub">Qué pasó con cada fila leída</p>
-      <table id="tablaCalidad"></table>
-      <h2 style="margin-top:16px">Reglas antes de cargar</h2>
-      <p class="sub">Si una falla, el pipeline no carga nada</p>
-      <table id="tablaReglas"></table>
+      <h2>💡 Oportunidades de venta</h2>
+      <p class="sub">Clientes que ya consumen como el plan de arriba: candidatos para ofrecerles subir de plan</p>
+      <table id="tablaOport"></table>
     </section>
   </div>
 
-  <footer>Hecho con Python (pandas), SQL y Excel · Milton Navarro</footer>
+  <div class="grid2">
+    <section class="card">
+      <h2>⚠️ Clientes a revisar</h2>
+      <p class="sub" id="subRiesgo">Su consumo bajó mucho en el último mes: pueden estar por irse a otra compañía</p>
+      <table id="tablaRiesgo"></table>
+    </section>
+    <section class="card">
+      <h2>¿De dónde salen estos datos?</h2>
+      <p class="sub">Cada sede mandó sus datos en un formato distinto y con errores. Antes de mostrarlos se juntaron,
+        se limpiaron y se revisaron.</p>
+      <table id="tablaCalidad"></table>
+      <details><summary>Ver las reglas de calidad</summary><table id="tablaReglas"></table></details>
+    </section>
+  </div>
+
+  <footer>Hecho con Python, SQL y Excel · Milton Navarro ·
+    <a href="https://github.com/JavierNavas/etl-consumo-telecom" style="color:inherit">ver cómo se hizo</a></footer>
 </main>
 <div id="tip"></div>
 
 <script>
 const D = /*__DATOS__*/null;
+// Detalle: [mes "2026-01", sede, plan, cliente_id, cliente, consumo_mb]
+const FILAS = D.detalle.map(([mes, sede, plan, id, cliente, mb]) => ({ mes, sede, plan, id, cliente, gb: mb / 1024 }));
 const SEDES = ["Central", "Escuintla", "Xela"];
+const PLANES = ["Prepago", "Pospago Básico", "Pospago Plus"];
+const MESES_ALL = [...new Set(FILAS.map(f => f.mes))].sort();
 const COLOR = { Central: "var(--s1)", Escuintla: "var(--s2)", Xela: "var(--s3)" };
-const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const NOMBRE_MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const mesTxt = m => NOMBRE_MES[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
 const fmt = (n, d = 0) => n.toLocaleString("es-GT", { minimumFractionDigits: d, maximumFractionDigits: d });
-const mesTxt = m => MESES[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+const SIN_MOVIMIENTO = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tip = document.getElementById("tip");
 const showTip = (ev, html) => { tip.innerHTML = html; tip.style.display = "block";
-  const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8);
-  tip.style.left = x + "px"; tip.style.top = (ev.clientY + 14) + "px"; };
+  tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (ev.clientY + 14) + "px"; };
 const hideTip = () => tip.style.display = "none";
 
-// KPIs
-const q = D.calidad;
-document.getElementById("kpis").innerHTML = [
-  [fmt(q.leidas), "filas leídas de 3 sedes"],
-  [fmt(q.cargadas), "filas cargadas"],
-  [fmt(q.rechazadas + q.duplicados), "filas descartadas"],
-  [fmt(q.cargadas / q.leidas * 100, 1) + "%", "de los datos aprovechados"],
-  [fmt(D.totales.clientes), "clientes"],
-  [fmt(D.totales.tb, 2) + " TB", "consumidos en el semestre"],
-].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+// ---------- Estado de filtros ----------
+const F = { sedes: new Set(), planes: new Set(), cliente: null, desde: MESES_ALL[0], hasta: MESES_ALL.at(-1) };
+const toggle = (set, v) => { set.has(v) ? set.delete(v) : set.add(v); };
+const pasa = (f, ignorar = "") =>
+  (ignorar === "sede" || !F.sedes.size || F.sedes.has(f.sede)) &&
+  (ignorar === "plan" || !F.planes.size || F.planes.has(f.plan)) &&
+  (!F.cliente || f.id === F.cliente.id) &&
+  f.mes >= F.desde && f.mes <= F.hasta;
 
-// Gráfico de líneas
-(() => {
-  const svg = document.getElementById("lineas");
-  const W = 600, H = 300, m = { t: 12, r: 80, b: 28, l: 48 };
-  const meses = [...new Set(D.sede_mes.map(r => r.mes))];
-  const val = (s, mes) => (D.sede_mes.find(r => r.sede === s && r.mes === mes) || {}).gb;
-  const maxY = Math.ceil(Math.max(...D.sede_mes.map(r => r.gb)) / 250) * 250;
-  const x = i => m.l + i * (W - m.l - m.r) / (meses.length - 1);
-  const y = v => H - m.b - v / maxY * (H - m.t - m.b);
-  for (let v = 0; v <= maxY; v += 250) {
-    el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg);
-    el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = fmt(v);
+// ---------- Controles ----------
+function chips(id, valores, set, conColor) {
+  const cont = document.getElementById(id);
+  valores.forEach(v => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.dataset.v = v; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = (conColor ? `<i style="background:${COLOR[v]}"></i>` : "") + v;
+    b.onclick = () => { toggle(set, v); render(); };
+    cont.appendChild(b);
+  });
+}
+chips("fSede", SEDES, F.sedes, true);
+chips("fPlan", PLANES, F.planes, false);
+for (const id of ["desde", "hasta"]) {
+  const s = document.getElementById(id);
+  s.innerHTML = MESES_ALL.map(m => `<option value="${m}">${mesTxt(m)}</option>`).join("");
+  s.value = F[id];
+  s.onchange = () => { F[id] = s.value; if (F.desde > F.hasta) [F.desde, F.hasta] = [F.hasta, F.desde]; render(); };
+}
+document.getElementById("limpiar").onclick = () => {
+  F.sedes.clear(); F.planes.clear(); F.cliente = null; F.desde = MESES_ALL[0]; F.hasta = MESES_ALL.at(-1); render();
+};
+
+// ---------- Números que cuentan hacia el valor nuevo ----------
+function animarNumero(node, valor, formato) {
+  const desde = +node.dataset.v || 0, t0 = performance.now(), dur = SIN_MOVIMIENTO ? 0 : 500;
+  node.dataset.v = valor;
+  const paso = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    node.textContent = formato(desde + (valor - desde) * e); if (k < 1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso);
+}
+const kpis = document.getElementById("kpis");
+const KPI_DEF = [
+  ["consumo", "consumo total en el periodo", v => v >= 1024 ? fmt(v / 1024, 2) + " TB" : fmt(v, 0) + " GB"],
+  ["clientes", "clientes", v => fmt(Math.round(v))],
+  ["promedio", "GB promedio por cliente al mes", v => fmt(v, 2)],
+  ["oport", "clientes que podrían subir de plan", v => fmt(Math.round(v))],
+];
+kpis.innerHTML = KPI_DEF.map(([k, l]) => `<div class="kpi"><div class="v" id="k_${k}" data-v="0">0</div><div class="l">${l}</div></div>`).join("");
+
+// ---------- Gráfico de líneas ----------
+const svgL = document.getElementById("lineas");
+const WL = 600, HL = 300, mL = { t: 12, r: 80, b: 28, l: 48 };
+const leg = document.getElementById("leg");
+SEDES.forEach(s => {
+  const b = document.createElement("button"); b.dataset.v = s;
+  b.innerHTML = `<i style="background:${COLOR[s]}"></i>${s}`;
+  b.onclick = () => { toggle(F.sedes, s); render(); };
+  leg.appendChild(b);
+});
+let primeraVez = true;
+function dibujarLineas(filas) {
+  svgL.innerHTML = "";
+  const meses = MESES_ALL.filter(m => m >= F.desde && m <= F.hasta);
+  const valores = {};
+  SEDES.forEach(s => valores[s] = Object.fromEntries(meses.map(m => [m, 0])));
+  filas.forEach(f => { if (valores[f.sede][f.mes] !== undefined) valores[f.sede][f.mes] += f.gb; });
+  const visibles = SEDES.filter(s => !F.sedes.size || F.sedes.has(s));
+  const maxDato = Math.max(1, ...visibles.flatMap(s => meses.map(m => valores[s][m])));
+  const pasoY = maxDato > 1000 ? 250 : maxDato > 400 ? 100 : maxDato > 100 ? 25 : 5;
+  const maxY = Math.ceil(maxDato / pasoY) * pasoY;
+  const x = i => meses.length === 1 ? (mL.l + WL - mL.r) / 2 : mL.l + i * (WL - mL.l - mL.r) / (meses.length - 1);
+  const y = v => HL - mL.b - v / maxY * (HL - mL.t - mL.b);
+  for (let v = 0; v <= maxY; v += pasoY) {
+    el("line", { x1: mL.l, x2: WL - mL.r, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svgL);
+    el("text", { x: mL.l - 8, y: y(v) + 4, "text-anchor": "end" }, svgL).textContent = fmt(v);
   }
-  meses.forEach((mes, i) => el("text", { x: x(i), y: H - 8, "text-anchor": "middle" }, svg).textContent = mesTxt(mes).slice(0, 3));
-  document.getElementById("leg").innerHTML = SEDES.map(s => `<span><i style="background:${COLOR[s]}"></i>${s}</span>`).join("");
-  const ends = [];
-  SEDES.forEach(s => {
-    const pts = meses.map((mes, i) => [x(i), y(val(s, mes))]);
-    el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: COLOR[s], "stroke-width": 2,
-      "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
-    ends.push({ s, y: pts.at(-1)[1] });
+  meses.forEach((m, i) => el("text", { x: x(i), y: HL - 8, "text-anchor": "middle" }, svgL).textContent = mesTxt(m).slice(0, 3));
+  if (!filas.length) { el("text", { x: WL / 2, y: HL / 2, "text-anchor": "middle", class: "lbl" }, svgL).textContent = "Sin datos con estos filtros"; return; }
+  const finales = [];
+  visibles.forEach(s => {
+    const pts = meses.map((m, i) => [x(i), y(valores[s][m])]);
+    const pl = el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: COLOR[s], "stroke-width": 2,
+      "stroke-linejoin": "round", "stroke-linecap": "round", class: "linea clic" }, svgL);
+    const len = pl.getTotalLength();
+    if (!SIN_MOVIMIENTO) {
+      pl.style.setProperty("--len", len); pl.style.strokeDasharray = len;
+      pl.style.animation = `dibujar ${primeraVez ? 900 : 500}ms ease forwards`;
+    }
+    pl.addEventListener("click", () => { toggle(F.sedes, s); render(); });
+    if (meses.length === 1) el("circle", { cx: pts[0][0], cy: pts[0][1], r: 5, fill: COLOR[s] }, svgL);
+    finales.push({ s, y: pts.at(-1)[1] });
   });
-  ends.sort((a, b) => a.y - b.y).forEach((e, i, arr) => { if (i && e.y - arr[i - 1].y < 14) e.y = arr[i - 1].y + 14; });
-  ends.forEach(e => el("text", { x: W - m.r + 8, y: e.y + 4, class: "lbl" }, svg).textContent = e.s);
-  const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--ink-2)", "stroke-dasharray": "3 3", visibility: "hidden" }, svg);
-  const dots = SEDES.map(s => el("circle", { r: 4.5, fill: COLOR[s], stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" }, svg));
-  const hit = el("rect", { x: m.l - 20, y: m.t, width: W - m.l - m.r + 40, height: H - m.t - m.b, fill: "transparent" }, svg);
-  hit.addEventListener("mousemove", ev => {
-    const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY;
-    const lx = p.matrixTransform(svg.getScreenCTM().inverse()).x;
-    const i = Math.max(0, Math.min(meses.length - 1, Math.round((lx - m.l) / ((W - m.l - m.r) / (meses.length - 1)))));
-    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
-    SEDES.forEach((s, k) => { dots[k].setAttribute("cx", x(i)); dots[k].setAttribute("cy", y(val(s, meses[i]))); dots[k].setAttribute("visibility", "visible"); });
-    showTip(ev, `<b>${mesTxt(meses[i])}</b>` + SEDES.map(s =>
-      `<div class="row"><span><i style="background:${COLOR[s]}"></i>${s}</span><span>${fmt(val(s, meses[i]), 1)} GB</span></div>`).join(""));
-  });
-  hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); });
+  primeraVez = false;
+  finales.sort((a, b) => a.y - b.y).forEach((e, i, arr) => { if (i && e.y - arr[i - 1].y < 14) e.y = arr[i - 1].y + 14; });
+  finales.forEach(e => el("text", { x: WL - mL.r + 8, y: e.y + 4, class: "lbl" }, svgL).textContent = e.s);
+
+  const cruz = el("line", { y1: mL.t, y2: HL - mL.b, stroke: "var(--ink-2)", "stroke-dasharray": "3 3", visibility: "hidden" }, svgL);
+  const puntos = visibles.map(s => el("circle", { r: 4.5, fill: COLOR[s], stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" }, svgL));
+  const zona = el("rect", { x: mL.l - 20, y: mL.t, width: WL - mL.l - mL.r + 40, height: HL - mL.t - mL.b, fill: "transparent" }, svgL);
+  zona.style.pointerEvents = "all";
+  svgL.insertBefore(zona, svgL.querySelector(".linea"));
+  svgL.onmousemove = ev => {
+    const p = svgL.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY;
+    const lx = p.matrixTransform(svgL.getScreenCTM().inverse()).x;
+    const i = meses.length === 1 ? 0 : Math.max(0, Math.min(meses.length - 1, Math.round((lx - mL.l) / ((WL - mL.l - mL.r) / (meses.length - 1)))));
+    cruz.setAttribute("x1", x(i)); cruz.setAttribute("x2", x(i)); cruz.setAttribute("visibility", "visible");
+    visibles.forEach((s, k) => { puntos[k].setAttribute("cx", x(i)); puntos[k].setAttribute("cy", y(valores[s][meses[i]])); puntos[k].setAttribute("visibility", "visible"); });
+    showTip(ev, `<b>${mesTxt(meses[i])}</b>` + visibles.map(s =>
+      `<div class="row"><span><i style="background:${COLOR[s]}"></i>${s}</span><span>${fmt(valores[s][meses[i]], 1)} GB</span></div>`).join("") +
+      `<small>Clic en una línea para filtrar por esa sede</small>`);
+  };
+  svgL.onmouseleave = () => { hideTip(); cruz.setAttribute("visibility", "hidden"); puntos.forEach(d => d.setAttribute("visibility", "hidden")); };
   document.getElementById("tablaSedeMes").innerHTML =
-    `<tr><th>Mes</th>${SEDES.map(s => `<th class="n">${s}</th>`).join("")}</tr>` +
-    meses.map(mes => `<tr><td>${mesTxt(mes)}</td>${SEDES.map(s => `<td class="n">${fmt(val(s, mes), 1)}</td>`).join("")}</tr>`).join("");
-})();
+    `<thead><tr><th>Mes</th>${visibles.map(s => `<th class="n">${s}</th>`).join("")}</tr></thead><tbody>` +
+    meses.map(m => `<tr><td>${mesTxt(m)}</td>${visibles.map(s => `<td class="n">${fmt(valores[s][m], 1)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+}
 
-// Gráfico de barras
-(() => {
-  const svg = document.getElementById("barras");
-  const W = 400, H = 300, m = { t: 24, r: 10, b: 28, l: 10 };
-  const maxY = Math.max(...D.plan.map(r => r.gb_promedio)) * 1.1;
-  const bw = (W - m.l - m.r) / D.plan.length;
-  el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "var(--grid)" }, svg);
-  D.plan.forEach((r, i) => {
-    const h = r.gb_promedio / maxY * (H - m.t - m.b), bx = m.l + i * bw + bw * 0.25, by = H - m.b - h, w = bw * 0.5;
-    el("path", { d: `M${bx},${H - m.b} V${by + 4} Q${bx},${by} ${bx + 4},${by} H${bx + w - 4} Q${bx + w},${by} ${bx + w},${by + 4} V${H - m.b} Z`,
-      fill: "var(--s1)" }, svg);
-    el("text", { x: bx + w / 2, y: by - 6, "text-anchor": "middle", class: "lbl" }, svg).textContent = fmt(r.gb_promedio, 1) + " GB";
-    el("text", { x: bx + w / 2, y: H - 8, "text-anchor": "middle" }, svg).textContent = r.plan;
-    const hit = el("rect", { x: m.l + i * bw, y: m.t, width: bw, height: H - m.t - m.b, fill: "transparent" }, svg);
-    hit.addEventListener("mousemove", ev => showTip(ev, `<b>${r.plan}</b><div class="row"><span>Promedio</span><span>${fmt(r.gb_promedio, 2)} GB</span></div><div class="row"><span>Clientes</span><span>${r.clientes}</span></div>`));
-    hit.addEventListener("mouseleave", hideTip);
+// ---------- Gráfico de barras (se crea una vez y se anima) ----------
+const svgB = document.getElementById("barras");
+const WB = 400, HB = 300, mB = { t: 26, r: 10, b: 28, l: 10 };
+const bw = (WB - mB.l - mB.r) / PLANES.length;
+el("line", { x1: mB.l, x2: WB - mB.r, y1: HB - mB.b, y2: HB - mB.b, stroke: "var(--grid)" }, svgB);
+const BARRAS = PLANES.map((plan, i) => {
+  const bx = mB.l + i * bw + bw * 0.25, w = bw * 0.5;
+  const rect = el("rect", { x: bx, y: HB - mB.b, width: w, height: 0, rx: 4, class: "barra", fill: "var(--s1)" }, svgB);
+  const tapa = el("rect", { x: bx, y: HB - mB.b, width: w, height: 0, fill: "var(--s1)", class: "barra" }, svgB); // esquinas rectas abajo
+  const valor = el("text", { x: bx + w / 2, y: HB - mB.b - 6, "text-anchor": "middle", class: "lbl valor" }, svgB);
+  el("text", { x: bx + w / 2, y: HB - 8, "text-anchor": "middle" }, svgB).textContent = plan;
+  const zona = el("rect", { x: mB.l + i * bw, y: mB.t - 20, width: bw, height: HB - mB.t - mB.b + 40, fill: "transparent", class: "clic" }, svgB);
+  zona.addEventListener("click", () => { toggle(F.planes, plan); render(); });
+  return { plan, rect, tapa, valor, zona };
+});
+function dibujarBarras(filas) {
+  const res = PLANES.map(plan => {
+    const fp = filas.filter(f => f.plan === plan);
+    const clientes = new Set(fp.map(f => f.id)).size;
+    return { plan, clientes, prom: fp.length ? fp.reduce((a, f) => a + f.gb, 0) / fp.length : 0 };
   });
-  document.getElementById("tablaPlan").innerHTML = `<tr><th>Plan</th><th class="n">Clientes</th><th class="n">GB promedio</th></tr>` +
-    D.plan.map(r => `<tr><td>${r.plan}</td><td class="n">${r.clientes}</td><td class="n">${fmt(r.gb_promedio, 2)}</td></tr>`).join("");
-})();
+  const maxY = Math.max(1, ...res.map(r => r.prom)) * 1.1;
+  res.forEach((r, i) => {
+    const b = BARRAS[i], h = r.prom / maxY * (HB - mB.t - mB.b), top = HB - mB.b - h;
+    const activo = !F.planes.size || F.planes.has(r.plan);
+    const color = activo ? "var(--s1)" : "var(--dim)";
+    b.rect.setAttribute("y", top); b.rect.setAttribute("height", h); b.rect.setAttribute("fill", color);
+    b.tapa.setAttribute("y", top + Math.min(4, h / 2)); b.tapa.setAttribute("height", Math.max(0, h - Math.min(4, h / 2))); b.tapa.setAttribute("fill", color);
+    b.valor.setAttribute("y", top - 6); b.valor.textContent = r.prom ? fmt(r.prom, 1) + " GB" : "–";
+    b.zona.onmousemove = ev => showTip(ev, `<b>${r.plan}</b><div class="row"><span>Promedio</span><span>${fmt(r.prom, 2)} GB</span></div>` +
+      `<div class="row"><span>Clientes</span><span>${r.clientes}</span></div><small>Clic para filtrar por este plan</small>`);
+    b.zona.onmouseleave = hideTip;
+  });
+  document.getElementById("tablaPlan").innerHTML = `<thead><tr><th>Plan</th><th class="n">Clientes</th><th class="n">GB promedio</th></tr></thead><tbody>` +
+    res.map(r => `<tr><td>${r.plan}</td><td class="n">${r.clientes}</td><td class="n">${fmt(r.prom, 2)}</td></tr>`).join("") + "</tbody>";
+}
 
-// Tablas
-document.getElementById("tablaTop").innerHTML = `<tr><th>Cliente</th><th>Sede</th><th>Plan</th><th class="n">GB</th></tr>` +
-  D.top.map(r => `<tr><td>${r.cliente}</td><td>${r.sede}</td><td>${r.plan}</td><td class="n">${fmt(r.gb, 1)}</td></tr>`).join("");
+// ---------- Top 10 ----------
+function dibujarTop(filas) {
+  const por = new Map();
+  filas.forEach(f => { const c = por.get(f.id) || { ...f, gb: 0 }; c.gb += f.gb; por.set(f.id, c); });
+  const top = [...por.values()].sort((a, b) => b.gb - a.gb).slice(0, 10);
+  document.getElementById("subTop").textContent = F.cliente ? `Mostrando solo a ${F.cliente.cliente} · clic de nuevo para quitar` : "Total del periodo · clic en un cliente para filtrar";
+  const t = document.getElementById("tablaTop");
+  t.innerHTML = `<thead><tr><th>Cliente</th><th>Sede</th><th>Plan</th><th class="n">GB</th></tr></thead><tbody>` +
+    (top.length ? top.map((r, i) => `<tr class="clic" data-id="${r.id}" style="animation-delay:${i * 25}ms;cursor:pointer">
+      <td>${r.cliente}</td><td><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:${COLOR[r.sede]}"></i>${r.sede}</td>
+      <td>${r.plan}</td><td class="n">${fmt(r.gb, 1)}</td></tr>`).join("") : `<tr><td colspan="4" class="vacio">Sin datos con estos filtros</td></tr>`) + "</tbody>";
+  t.querySelectorAll("tr[data-id]").forEach(tr => tr.onclick = () => {
+    const id = +tr.dataset.id; F.cliente = F.cliente && F.cliente.id === id ? null : top.find(r => r.id === id); render();
+  });
+}
+
+// ---------- Oportunidades: clientes que consumen como el plan siguiente ----------
+const SIGUIENTE = { "Prepago": "Pospago Básico", "Pospago Básico": "Pospago Plus" };
+const filaCliente = (r, extra, i) => `<tr class="clic" data-id="${r.id}" style="animation-delay:${i * 25}ms;cursor:pointer">
+  <td>${r.cliente}</td><td><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:${COLOR[r.sede]}"></i>${r.sede}</td>${extra}</tr>`;
+function conectarClic(tabla, lista) {
+  tabla.querySelectorAll("tr[data-id]").forEach(tr => tr.onclick = () => {
+    const id = +tr.dataset.id; F.cliente = F.cliente && F.cliente.id === id ? null : lista.find(r => r.id === id); render();
+  });
+}
+function porCliente(filas) {
+  const m = new Map();
+  filas.forEach(f => { const c = m.get(f.id) || { id: f.id, cliente: f.cliente, sede: f.sede, plan: f.plan, meses: {} };
+    c.meses[f.mes] = (c.meses[f.mes] || 0) + f.gb; m.set(f.id, c); });
+  return [...m.values()].map(c => { const v = Object.values(c.meses); return { ...c, prom: v.reduce((a, b) => a + b, 0) / v.length }; });
+}
+function oportunidades(filas) {
+  // Promedio de referencia de cada plan: con todos los datos del periodo, sin filtros de sede ni plan
+  const ref = {};
+  PLANES.forEach(p => { const fp = FILAS.filter(f => f.plan === p && f.mes >= F.desde && f.mes <= F.hasta);
+    ref[p] = fp.reduce((a, f) => a + f.gb, 0) / (fp.length || 1); });
+  return porCliente(filas).filter(c => SIGUIENTE[c.plan] && c.prom >= ref[SIGUIENTE[c.plan]])
+    .map(c => ({ ...c, a: SIGUIENTE[c.plan], ref: ref[SIGUIENTE[c.plan]] })).sort((a, b) => b.prom - a.prom);
+}
+function dibujarOportunidades(lista) {
+  const t = document.getElementById("tablaOport"), top = lista.slice(0, 8);
+  t.innerHTML = `<thead><tr><th>Cliente</th><th>Sede</th><th>Ofrecer</th><th class="n">GB/mes</th></tr></thead><tbody>` +
+    (top.length ? top.map((r, i) => filaCliente(r, `<td>${r.plan} → <b>${r.a}</b></td><td class="n">${fmt(r.prom, 1)}</td>`, i)).join("") +
+      (lista.length > 8 ? `<tr><td colspan="4" style="color:var(--ink-2)">… y ${lista.length - 8} más</td></tr>` : "")
+      : `<tr><td colspan="4" class="vacio">Ningún cliente con estos filtros</td></tr>`) + "</tbody>";
+  conectarClic(t, lista);
+}
+
+// ---------- Riesgo: consumo del último mes muy por debajo de su promedio ----------
+function dibujarRiesgo(filas) {
+  const meses = MESES_ALL.filter(m => m >= F.desde && m <= F.hasta), ultimo = meses.at(-1);
+  const t = document.getElementById("tablaRiesgo");
+  document.getElementById("subRiesgo").textContent = meses.length < 3
+    ? "Elige al menos 3 meses para comparar"
+    : `Su consumo en ${mesTxt(ultimo)} bajó más de 40% contra sus meses anteriores: pueden estar por irse`;
+  if (meses.length < 3) { t.innerHTML = ""; return; }
+  const lista = porCliente(filas).map(c => {
+    const antes = meses.slice(0, -1).map(m => c.meses[m]).filter(v => v !== undefined);
+    const prev = antes.reduce((a, b) => a + b, 0) / (antes.length || 1), ahora = c.meses[ultimo];
+    return { ...c, prev, ahora, caida: ahora === undefined || !antes.length ? 0 : 1 - ahora / prev };
+  }).filter(c => c.caida >= 0.4).sort((a, b) => b.caida - a.caida);
+  const top = lista.slice(0, 8);
+  t.innerHTML = `<thead><tr><th>Cliente</th><th>Sede</th><th class="n">Antes</th><th class="n">Ahora</th><th class="n">Cambio</th></tr></thead><tbody>` +
+    (top.length ? top.map((r, i) => filaCliente(r, `<td class="n">${fmt(r.prev, 1)}</td><td class="n">${fmt(r.ahora, 1)}</td>
+      <td class="n ko">▼ ${fmt(r.caida * 100)}%</td>`, i)).join("")
+      : `<tr><td colspan="5" class="vacio">Ningún cliente con una caída fuerte 🎉</td></tr>`) + "</tbody>";
+  conectarClic(t, lista);
+}
+
+// ---------- Render general ----------
+function render() {
+  const filas = FILAS.filter(f => pasa(f));
+  const meses = MESES_ALL.filter(m => m >= F.desde && m <= F.hasta).length;
+  const total = filas.reduce((a, f) => a + f.gb, 0);
+  const clientes = new Set(filas.map(f => f.id)).size;
+  animarNumero(document.getElementById("k_consumo"), total, KPI_DEF[0][2]);
+  animarNumero(document.getElementById("k_clientes"), clientes, KPI_DEF[1][2]);
+  animarNumero(document.getElementById("k_promedio"), filas.length ? total / filas.length : 0, KPI_DEF[2][2]);
+  const oport = oportunidades(filas);
+  animarNumero(document.getElementById("k_oport"), oport.length, KPI_DEF[3][2]);
+  dibujarOportunidades(oport);
+  dibujarRiesgo(filas);
+
+  // Las líneas ignoran el filtro de sede para atenuar en vez de ocultar el contexto; el resto respeta todo
+  dibujarLineas(FILAS.filter(f => pasa(f, "sede")));
+  dibujarBarras(FILAS.filter(f => pasa(f, "plan")));
+  dibujarTop(filas);
+
+  document.querySelectorAll("#fSede .chip").forEach(b => b.setAttribute("aria-pressed", F.sedes.has(b.dataset.v)));
+  document.querySelectorAll("#fPlan .chip").forEach(b => b.setAttribute("aria-pressed", F.planes.has(b.dataset.v)));
+  leg.querySelectorAll("button").forEach(b => b.classList.toggle("off", F.sedes.size > 0 && !F.sedes.has(b.dataset.v)));
+  document.getElementById("desde").value = F.desde; document.getElementById("hasta").value = F.hasta;
+  const hayFiltros = F.sedes.size || F.planes.size || F.cliente || F.desde !== MESES_ALL[0] || F.hasta !== MESES_ALL.at(-1);
+  document.getElementById("limpiar").style.display = hayFiltros ? "inline" : "none";
+}
+
+// ---------- Calidad (no depende de los filtros) ----------
+const q = D.calidad;
 document.getElementById("tablaCalidad").innerHTML = `<tr><th>Resultado</th><th class="n">Filas</th></tr>` +
-  [["Leídas", q.leidas], ...Object.entries(q.motivos).map(([k, v]) => ["Rechazadas: " + k, v]),
-   ["Duplicados eliminados", q.duplicados], ["Cargadas", q.cargadas]]
+  [["Registros recibidos de las 3 sedes", q.leidas], ...Object.entries(q.motivos).map(([k, v]) => ["Descartados: " + k, v]),
+   ["Repetidos que se quitaron", q.duplicados], ["Registros útiles (" + fmt(q.cargadas / q.leidas * 100, 1) + "%)", q.cargadas]]
   .map(([k, v]) => `<tr><td>${k}</td><td class="n">${fmt(v)}</td></tr>`).join("");
 document.getElementById("tablaReglas").innerHTML = q.reglas.map(([r, ok]) =>
   `<tr><td>${r}</td><td class="n ${ok ? "ok" : "ko"}">${ok ? "✓ Cumple" : "✗ Falla"}</td></tr>`).join("");
+
+render();
 </script>
 </body>
 </html>
