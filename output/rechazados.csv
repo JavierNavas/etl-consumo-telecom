@@ -1,0 +1,59 @@
+﻿sede,cliente_id,nombre,telefono,plan,fecha,consumo,motivo
+Central,1022,pedro barrios,(502) 3895 8289,Pospago Básico,2026-03-01,,consumo vacío
+Central,1039,RAÚL CIFUENTES,(502) 4570 5148,POSPAGO BASICO,2026-05-01,,consumo vacío
+Central,1112,pedro barrios,51281494,POSPAGO BASICO,2026-05-01,,consumo vacío
+Central,1092,VALERIA GARCÍA,52656373,Prepago,2026-02-01,,consumo vacío
+Central,1002,José Barrios,+502 54852685,Pospago Plus,2026-04-01,,consumo vacío
+Central,1045,Jorge Juárez,5556-7208,pospago+,2026-02-01,-1931.7 MB,consumo negativo
+Central,1018,luis barrios,(502) 3764 6997,PREPAGO,2026-05-01,,consumo vacío
+Central,1071,  Luis Barrios ,5192-6327,pospago basico,2026-06-01,-7108.2 MB,consumo negativo
+Central,1002,José Barrios,54852685,pospago+,2026-05-01,-29108.4 MB,consumo negativo
+Central,1024,ANDREA ORELLANA,+502 38214491,PREPAGO,2026-05-01,,consumo vacío
+Central,1000,  José López ,+502 54882305,Pospago Plus,2026-03-01,,consumo vacío
+Central,1061,DIEGO LÓPEZ,+502 49740364,Pre-pago,2026-01-01,,consumo vacío
+Central,1029,pedro monterroso,(502) 4903 1404,PREPAGO,2026-05-01,-100.0 MB,consumo negativo
+Central,1100,  Andrés Castillo ,(502) 5522 8385,POSPAGO BASICO,2026-03-01,-7445.8 MB,consumo negativo
+Central,1056,sofía hernández,4770-5794,pospago+,2026-01-01,,consumo vacío
+Central,1055,carlos barrios,45947830,Pre-pago,2026-02-01,-3473.0 MB,consumo negativo
+Central,1089,  Luis Cifuentes ,(502) 4599 8367,PREPAGO,2026-05-01,-2148.1 MB,consumo negativo
+Central,1042,JORGE ESTRADA,5150-7109,Pospago Plus,2026-05-01,,consumo vacío
+Central,1040,Jorge Juárez,(502) 5888 2973,Pospago Plus,2026-04-01,,consumo vacío
+Central,1047,Elena Rodas,5143-9587,POSPAGO PLUS,2026-02-01,,consumo vacío
+Central,1008,Óscar Hernández,+502 57159979,pospago basico,2026-06-01,-7675.3 MB,consumo negativo
+Central,1101,ana méndez,50842645, prepago ,2026-05-01,,consumo vacío
+Central,1004,ana garcía,37336273,Pre-pago,2026-03-01,,consumo vacío
+Central,1022,Pedro Barrios,38958289,pospago basico,2026-02-01,,consumo vacío
+Central,1021,CARMEN PÉREZ,4242-1212,Pospago Plus,2026-04-01,-24572.4 MB,consumo negativo
+Central,1025,Andrés Ramírez,(502) 3905 7945,PREPAGO,2026-02-01,,consumo vacío
+Xela,2020,Elena Méndez,(502) 3077 7667,Pospago Básico,01/04/2026,,consumo vacío
+Xela,2025,José Ramírez,(502) 3449 4110,Prepago,01/06/2026,,consumo vacío
+Xela,2067,Carlos Hernández,(502) 3141 1517,Pospago Básico,01/03/2026,"-10,159 GB",consumo negativo
+Xela,2021,  Raúl Juárez ,+502 45342114,PREPAGO,01/04/2026,,consumo vacío
+Xela,2038,  Mario Pérez ,+502 41004707,Pospago Plus,01/02/2026,"-16,708 GB",consumo negativo
+Xela,2056,  Pedro Juárez ,4090-6852,Pospago Plus,01/02/2026,,consumo vacío
+Xela,2013,Lucía Méndez,3411-1153,POSPAGO BASICO,01/01/2026,,consumo vacío
+Xela,2032,CARLOS GARCÍA,+502 43217215, prepago ,01/02/2026,"-3,459 GB",consumo negativo
+Xela,2051,JOSÉ MORALES,3063-5432,Pospago Plus,01/01/2026,"-14,145 GB",consumo negativo
+Xela,2054,  Gabriela Rodas ,58466808,POSPAGO PLUS,01/01/2026,,consumo vacío
+Xela,2006,  Raúl Hernández ,(502) 4521 8415,Pospago Plus,01/02/2026,"-7,483 GB",consumo negativo
+Xela,2042,  Óscar Hernández ,45934751,pospago+,01/04/2026,,consumo vacío
+Xela,2067,carlos hernández,3141-1517,pospago basico,01/03/2026,"-10,159 GB",consumo negativo
+Xela,2034,PEDRO CIFUENTES,(502) 4708 3316,Pre-pago,01/06/2026,,consumo vacío
+Xela,2011,RAÚL PÉREZ,+502 55523681,POSPAGO BASICO,01/06/2026,,consumo vacío
+Xela,2036,Carlos Orellana,4117-4991,Prepago,01/01/2026,"-4,684 GB",consumo negativo
+Xela,2057,Gabriela Juárez,42644141,POSPAGO PLUS,01/03/2026,,consumo vacío
+Xela,2061,  Lucía Hernández ,+502 48726280,Pre-pago,01/01/2026,,consumo vacío
+Xela,2067,  Carlos Hernández ,(502) 3141 1517,pospago basico,01/06/2026,,consumo vacío
+Escuintla,3016,luis rodas,5895-5075,Pre-pago,2026-06,N/D,consumo vacío
+Escuintla,3030,valeria morales,(502) 4556 6796,Pospago Plus,2026-05,N/D,consumo vacío
+Escuintla,3031,óscar méndez,5592-4599,Pospago Básico,2026-03,N/D,consumo vacío
+Escuintla,3002,  Valeria López ,40378052,POSPAGO PLUS,2026-04,-26.47 GB,consumo negativo
+Escuintla,3058,carmen ramírez,+502 47228847,PREPAGO,2026-01,-3.41 GB,consumo negativo
+Escuintla,3010,ÓSCAR BARRIOS,(502) 3258 6041,pospago basico,2026-04,N/D,consumo vacío
+Escuintla,3043,carlos barrios,5751-3389,pospago+,2026-01,N/D,consumo vacío
+Escuintla,3054,JORGE RODAS,34023631,pospago basico,2026-02,N/D,consumo vacío
+Escuintla,3039,Carlos Orellana,(502) 3938 9378,Prepago,2026-04,N/D,consumo vacío
+Escuintla,3031,ÓSCAR MÉNDEZ,(502) 5592 4599,POSPAGO BASICO,2026-05,-7.15 GB,consumo negativo
+Escuintla,3020,Paola Morales,+502 40797883,pospago+,2026-04,-17.91 GB,consumo negativo
+Escuintla,3033,carlos lópez,4375-8528,Pre-pago,2026-06,N/D,consumo vacío
+Escuintla,3023,carmen garcía,(502) 4684 5698,POSPAGO PLUS,2026-03,N/D,consumo vacío
