@@ -1,10 +1,25 @@
 # Pipeline ETL: consumo de datos de una empresa de telecomunicaciones
 
-Proyecto de ejemplo que unifica los datos de **3 sedes** que entregan su información en formatos distintos
-(CSV, CSV con otro separador y Excel), los **limpia**, **valida su calidad**, los **carga en una base de datos SQL**
-y genera un **Excel listo para Power BI**.
-
 **Dashboard en vivo:** _(pega aquí el enlace de Vercel)_
+
+## En pocas palabras
+
+Una empresa tiene 3 sedes y cada una entrega sus datos en un formato distinto y con errores.
+Este proyecto los **junta**, los **limpia**, **revisa que estén correctos** y los **guarda en una base de datos SQL**.
+Al final genera un **Excel listo para Power BI** y un **dashboard web** con los resultados.
+
+| Qué demuestra | Dónde verlo |
+|---|---|
+| Diseño de un pipeline ETL | [`pipeline.py`](pipeline.py) y carpeta [`etl/`](etl) |
+| Calidad y consistencia de datos | [`etl/quality.py`](etl/quality.py) · [reporte de calidad](output/reporte_calidad.md) |
+| SQL y modelado de datos | [`sql/schema.sql`](sql/schema.sql) · [`sql/consultas.sql`](sql/consultas.sql) |
+| Documentación de datos | [Diccionario de datos](docs/diccionario_datos.md) |
+| Reportería con Excel y Power BI | [`output/reporte_consumo.xlsx`](output/reporte_consumo.xlsx) · [Guía de Power BI](docs/guia_power_bi.md) |
+| Pruebas automáticas | [`tests/`](tests) |
+
+![Dashboard](docs/dashboard.png)
+
+## Contexto
 
 Está basado en un caso real en el que trabajé: una empresa de telecomunicaciones con varias sedes y datos
 desordenados, que necesitaba una base de datos central para que sus clientes consultaran su consumo de datos.
